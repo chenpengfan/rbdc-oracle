@@ -4,11 +4,14 @@ version = "0.6.0"
 edition = "2021"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-rbs = "4.8"
-rbdc = { version = "4.9", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+rbs = "4.8.4"
+rbdc = { version = "4.9.11", default-features = false }
 rbdc-oracle = { path = "../" }
-rbatis = { version = "4.9", features = ["debug_mode"] }
-bigdecimal = { version = "0.4", features = ["serde"] }
-fast_log = "1.7"
-tokio = { version = "1", features = ["full"] }
+rbatis = { version = "4.9.11", features = ["debug_mode"] }
+bigdecimal = { version = "0.4.11", features = ["serde"] }
+fast_log = "1.7.10"
+tokio = { version = "1.54.2", features = ["full"] }
+
+[dev-dependencies]
+oracle = { version = "0.6.3", features = ["chrono"] }

@@ -16,9 +16,12 @@ pub(crate) fn decode_by_oracle_type(
 ) -> Result<Value, Error> {
     match oracle_type {
         OracleType::Number(precision, scale) => decode_number(value, *precision, *scale),
-        OracleType::Int64 => Ok(Value::I32(i32::decode(value)?)),
+        OracleType::Int64 => Ok(Value::I64(i64::decode(value)?)),
         OracleType::Float(precision) => crate::types::float::decode_float(value, *precision),
-        OracleType::Date => Ok(Value::from(DateTime::from_str(value.text()?)?)),
+        OracleType::Date
+        | OracleType::Timestamp(_)
+        | OracleType::TimestampTZ(_)
+        | OracleType::TimestampLTZ(_) => decode_datetime(value),
         OracleType::BLOB => Ok(crate::types::bytes::decode_binary(value)),
         OracleType::Long | OracleType::CLOB | OracleType::NCLOB => {
             Ok(Value::String(String::decode(value)?))
@@ -28,6 +31,10 @@ pub(crate) fn decode_by_oracle_type(
             .map(|text| Value::String(text.to_owned()))
             .map_err(|_| Error::from("unimpl")),
     }
+}
+
+fn decode_datetime(value: OracleValueRef<'_>) -> Result<Value, Error> {
+    Ok(Value::from(DateTime::from_str(value.text()?)?))
 }
 
 fn decode_number(value: OracleValueRef<'_>, precision: u8, scale: i8) -> Result<Value, Error> {

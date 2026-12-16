@@ -17,6 +17,13 @@ impl FromStr for OracleConnectOptions {
     }
 }
 
+fn decode_uri_component(value: &str, field: &str) -> Result<String, Error> {
+    percent_encoding::percent_decode_str(value)
+        .decode_utf8()
+        .map(|decoded| decoded.into_owned())
+        .map_err(|_| Error::from(format!("Invalid percent-encoding in {field}")))
+}
+
 impl OracleConnectOptions {
     pub(crate) fn from_uri(uri: &str) -> Result<Self, Error> {
         let parsed = Url::parse(uri).map_err(|e| Error::from(format!("Invalid URL: {e}")))?;
@@ -25,11 +32,13 @@ impl OracleConnectOptions {
             return Err(Error::from("URL scheme must be 'oracle'"));
         }
 
-        let username = parsed.username().to_owned();
-        let password = parsed
-            .password()
-            .ok_or_else(|| Error::from("Password is required"))?
-            .to_owned();
+        let username = decode_uri_component(parsed.username(), "username")?;
+        let password = decode_uri_component(
+            parsed
+                .password()
+                .ok_or_else(|| Error::from("Password is required"))?,
+            "password",
+        )?;
         let host = parsed
             .host_str()
             .ok_or_else(|| Error::from("Host is required"))?;
